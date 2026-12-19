@@ -1,0 +1,41 @@
+name: Sync music catalogue
+
+# Optional automation: every Monday (and on demand from the Actions tab) discover new releases,
+# save them to songs.json, then redeploy the site. Free. Spotify keys are optional repository secrets.
+on:
+  schedule:
+    - cron: '30 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sync catalogue
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node scripts/sync.js
+      - name: Commit and redeploy if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "audbhoot-sync"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Auto-sync music catalogue"
+            git push
+            gh workflow run deploy.yml --ref main
+          else
+            echo "No catalogue changes."
+          fi

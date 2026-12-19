@@ -6,6 +6,7 @@ A free, static smart-link site for GitHub Pages. One permanent hub link for your
 - `index.html`, `song.html`, `assets/`: the site (no frameworks, no paid services).
 - `scripts/build.js`: generates `dist/` with a static page per song (`/s/<slug>/`) and social-preview tags.
 - `scripts/validate.js`: checks `songs.json` and the built pages.
+- `scripts/sync.js`, `scripts/update.js`: automatic catalogue sync and one-command publish (see **SYNC-GUIDE.md**).
 - `scripts/find-links.js`: optional free link discovery (iTunes Search + Odesli).
 - `.github/workflows/deploy.yml`: builds and deploys on every push to `main`.
 

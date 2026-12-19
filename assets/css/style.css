@@ -148,3 +148,17 @@ h2.section{font-family:var(--display);font-size:1.5rem;margin:40px 0 16px}
   .cine{grid-template-columns:minmax(0,440px) 1fr;gap:56px;padding:36px 44px}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 }
+
+/* official logo in the header (hidden automatically if the file is missing) */
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand .logo{width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+
+/* inline Spotify player: hidden until a Spotify play button is clicked */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(15,11,22,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.1)}
+.player.open{display:block}
+.player>*{max-width:560px;margin-left:auto;margin-right:auto}
+.player-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:.85rem;color:var(--ink-soft)}
+.player-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-close{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--ink);font-size:1.2rem;line-height:1;cursor:pointer}
+.player-frame{display:block;width:100%;border:0;border-radius:12px;color-scheme:normal}
+body.has-player .wrap{padding-bottom:220px}

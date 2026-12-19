@@ -14,7 +14,8 @@ function esc(s) {
 
 async function main() {
   const data = JSON.parse(fs.readFileSync(path.join(root, 'songs.json'), 'utf8'));
-  await discover(data);
+  // Links are saved into songs.json by `npm run sync`; set DISCOVER_ON_BUILD=1 to also look them up during the build.
+  if (process.env.DISCOVER_ON_BUILD) await discover(data);
   const artist = data.artist || { name: 'AUDBHOOT' };
   const brand = artist.displayName || `${artist.name} MUSIC`;
 
@@ -24,6 +25,10 @@ async function main() {
     SITE = repo.toLowerCase() === `${owner.toLowerCase()}.github.io` ? `https://${owner}.github.io/` : `https://${owner}.github.io/${repo}/`;
   }
   SITE = SITE ? SITE.replace(/\/?$/, '/') : '';
+
+  const logoRel = artist.logo && fs.existsSync(path.join(root, artist.logo)) ? artist.logo : '';
+  const iconLink = logoRel ? `<link rel="icon" href="${logoRel}" type="image/${logoRel.endsWith('.png') ? 'png' : logoRel.endsWith('.webp') ? 'webp' : 'jpeg'}">\n  <link rel="apple-touch-icon" href="${logoRel}">` : '';
+  const withIcon = (html) => (iconLink ? html.replace(/<link rel="icon"[^>]*>/, iconLink) : html);
 
   const featured = data.songs.find((s) => s.slug === data.featured) || data.songs[0];
 
@@ -54,13 +59,13 @@ async function main() {
   fs.writeFileSync(path.join(dist, 'songs.json'), JSON.stringify(data, null, 2)); // merged with discovered links
 
   const homeDesc = `${artist.tagline || 'Official music'} - listen to ${brand} on Spotify, YouTube and more.`;
-  fs.writeFileSync(path.join(dist, 'index.html'), fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+  fs.writeFileSync(path.join(dist, 'index.html'), withIcon(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))
     .replace('data-built="0"', 'data-built="1"')
     .replace(/<title>.*?<\/title>/, `<title>${esc(brand)}</title>`)
     .replace('<!--META-->', metaTags({ title: brand, description: homeDesc, url: SITE, image: featured ? artworkUrl(featured) : '', type: 'website' })));
-  fs.writeFileSync(path.join(dist, 'song.html'), fs.readFileSync(path.join(root, 'song.html'), 'utf8').replace('<!--META-->', ''));
+  fs.writeFileSync(path.join(dist, 'song.html'), withIcon(fs.readFileSync(path.join(root, 'song.html'), 'utf8')).replace('<!--META-->', ''));
 
-  const template = fs.readFileSync(path.join(root, 'song.html'), 'utf8');
+  const template = withIcon(fs.readFileSync(path.join(root, 'song.html'), 'utf8'));
   const slugs = new Set();
   data.songs.forEach((song) => {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(song.slug || '')) throw new Error(`Invalid slug "${song.slug}". Use lowercase letters, numbers and hyphens.`);

@@ -9,7 +9,11 @@
     "dev": "node scripts/build.js && node scripts/serve.js",
     "find-links": "node scripts/find-links.js",
     "add-song": "node scripts/add-song.js",
-    "check-links": "node scripts/check-links.js"
+    "check-links": "node scripts/check-links.js",
+    "sync": "node scripts/sync.js",
+    "update": "node scripts/update.js",
+    "logo": "node scripts/logo.js",
+    "test": "node scripts/test-sync.js"
   },
   "engines": {
     "node": ">=20"

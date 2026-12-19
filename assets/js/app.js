@@ -249,12 +249,58 @@
     return row;
   }
 
+  /* ---------- inline Spotify player (official embed, hidden until a Spotify play button is clicked) ---------- */
+  var player, playerFrame, playerTitle;
+  function spotifyEmbed(url) {
+    var m = /open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]{22})/.exec(url || '');
+    if (!m) return null;
+    return { src: 'https://open.spotify.com/embed/' + m[1] + '/' + m[2], height: m[1] === 'track' || m[1] === 'episode' ? 80 : 152 };
+  }
+  function closePlayer() {
+    if (!player) return;
+    player.classList.remove('open');
+    document.body.classList.remove('has-player');
+    if (playerFrame) { playerFrame.remove(); playerFrame = null; } // removing the frame stops playback
+  }
+  function openPlayer(embed, title) {
+    if (!player) {
+      var close = h('button', { class: 'player-close', type: 'button', 'aria-label': 'Close player', text: '\u00D7' });
+      close.onclick = closePlayer;
+      playerTitle = h('span', { class: 'player-title' });
+      player = h('div', { class: 'player', role: 'region', 'aria-label': 'Spotify player' }, [h('div', { class: 'player-bar' }, [playerTitle, close])]);
+      document.body.appendChild(player);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePlayer(); });
+    }
+    if (playerFrame) playerFrame.remove(); // one player only: a new song replaces the old one, so nothing overlaps
+    playerTitle.textContent = title || '';
+    playerFrame = h('iframe', { class: 'player-frame', src: embed.src, title: 'Spotify player: ' + (title || ''), height: String(embed.height), width: '100%', frameborder: '0', loading: 'lazy', allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' });
+    player.appendChild(playerFrame);
+    player.classList.add('open');
+    document.body.classList.add('has-player');
+  }
+  /* A plain click on a Spotify link plays inline; ctrl/cmd/shift/middle-click still opens Spotify itself. */
+  function wirePlay(a, url, title) {
+    var embed = spotifyEmbed(url);
+    if (!embed) return a;
+    a.addEventListener('click', function (e) {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openPlayer(embed, title);
+    });
+    return a;
+  }
+
   /* ---------- views ---------- */
   function homeUrl() { return BASE + (BUILT ? '' : 'index.html'); }
   function brandName(artist) { return artist.displayName || (artist.name + ' MUSIC'); }
 
   function topbar(artist, back) {
-    var brand = h('a', { class: 'brand', href: homeUrl(), text: brandName(artist) });
+    var brand = h('a', { class: 'brand', href: homeUrl() }, [h('span', { text: brandName(artist) })]);
+    if (artist.logo) {
+      var logo = h('img', { class: 'logo', src: BASE + artist.logo, alt: '', width: '36', height: '36', decoding: 'async' });
+      logo.onerror = function () { logo.remove(); };
+      brand.insertBefore(logo, brand.firstChild);
+    }
     if (back) return h('div', { class: 'topbar' }, [brand, h('a', { class: 'back', href: homeUrl(), text: 'All songs' })]);
     return h('div', { class: 'topbar' }, [brand, h('span', { class: 'sub', text: artist.tagline || '' })]);
   }
@@ -263,7 +309,7 @@
     var row = h('div', { class: 'direct' });
     PLATFORMS.slice(0, 3).forEach(function (p) {
       var url = safeUrl((song.links || {})[p[0]]);
-      if (url) row.appendChild(h('a', { class: 'chip', href: url, target: '_blank', rel: 'noopener noreferrer' }, [icon(p[0], p[1], p[2]), h('span', { text: p[1] })]));
+      if (url) { var chip = h('a', { class: 'chip', href: url, target: '_blank', rel: 'noopener noreferrer' }, [icon(p[0], p[1], p[2]), h('span', { text: p[1] })]); if (p[0] === 'spotify') wirePlay(chip, url, song.title); row.appendChild(chip); }
     });
     return row.children.length ? row : null;
   }
@@ -350,8 +396,10 @@
     PLATFORMS.forEach(function (p) {
       var url = safeUrl((song.links || {})[p[0]]);
       if (!url) return;
-      list.appendChild(h('li', {}, [h('a', { class: 'platform', href: url, target: '_blank', rel: 'noopener noreferrer' },
-        [h('span', { class: 'plabel' }, [icon(p[0], p[1], p[2]), h('span', { text: p[1] })]), h('span', { class: 'play', text: 'Play' })])]));
+      var row = h('a', { class: 'platform', href: url, target: '_blank', rel: 'noopener noreferrer' },
+        [h('span', { class: 'plabel' }, [icon(p[0], p[1], p[2]), h('span', { text: p[1] })]), h('span', { class: 'play', text: 'Play' })]);
+      if (p[0] === 'spotify') wirePlay(row, url, song.title);
+      list.appendChild(h('li', {}, [row]));
     });
     (song.other || []).forEach(function (o) {
       var url = safeUrl(o && o.url);

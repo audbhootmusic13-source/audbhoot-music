@@ -1,3 +1,5 @@
+> **Newest workflow:** see SYNC-GUIDE.md. Everyday updating is now `cd ~/Downloads/audbhoot-live && npm run update`.
+
 # Update guide (v2)
 
 ## A. Update your existing GitHub repository (Mac Terminal)
