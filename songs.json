@@ -1,0 +1,66 @@
+{
+  "artist": {
+    "name": "AUDBHOOT",
+    "tagline": "",
+    "bio": "",
+    "social": {
+      "instagram": "",
+      "youtube": "",
+      "spotify": ""
+    }
+  },
+  "siteUrl": "",
+  "songs": [
+    {
+      "slug": "bas-kehta-raha",
+      "title": "Bas Kehta Raha",
+      "releaseDate": "",
+      "artwork": "assets/art/bas-kehta-raha.jpg",
+      "accent": "#8b6cf0",
+      "description": "",
+      "links": {
+        "spotify": "",
+        "youtube": "",
+        "appleMusic": "",
+        "youtubeMusic": "",
+        "amazonMusic": "",
+        "jioSaavn": ""
+      },
+      "other": []
+    },
+    {
+      "slug": "bohona",
+      "title": "Bohona",
+      "releaseDate": "",
+      "artwork": "assets/art/bohona.jpg",
+      "accent": "#3fa7a0",
+      "description": "",
+      "links": {
+        "spotify": "",
+        "youtube": "",
+        "appleMusic": "",
+        "youtubeMusic": "",
+        "amazonMusic": "",
+        "jioSaavn": ""
+      },
+      "other": []
+    },
+    {
+      "slug": "mon-jai",
+      "title": "Mon Jai",
+      "releaseDate": "",
+      "artwork": "assets/art/mon-jai.jpg",
+      "accent": "#e0527a",
+      "description": "",
+      "links": {
+        "spotify": "",
+        "youtube": "",
+        "appleMusic": "",
+        "youtubeMusic": "",
+        "amazonMusic": "",
+        "jioSaavn": ""
+      },
+      "other": []
+    }
+  ]
+}
