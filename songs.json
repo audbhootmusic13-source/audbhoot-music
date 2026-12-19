@@ -16,6 +16,42 @@
   "featuredLabel": "Latest Release",
   "songs": [
     {
+      "slug": "humnava-meri",
+      "title": "Humnava Meri",
+      "credits": "",
+      "releaseDate": "",
+      "artwork": "assets/art/humnava-meri.jpg",
+      "accent": "#8b6cf0",
+      "description": "",
+      "links": {
+        "spotify": "https://open.spotify.com/track/0YfecKIa4SzkMd7s1S1TEM",
+        "youtube": "",
+        "appleMusic": "",
+        "youtubeMusic": "",
+        "amazonMusic": "",
+        "jioSaavn": ""
+      },
+      "other": []
+    },
+    {
+      "slug": "tulika",
+      "title": "Tulika",
+      "credits": "",
+      "releaseDate": "",
+      "artwork": "assets/art/tulika.jpg",
+      "accent": "#8b6cf0",
+      "description": "",
+      "links": {
+        "spotify": "",
+        "youtube": "https://youtu.be/23bMnpoQKjw",
+        "appleMusic": "",
+        "youtubeMusic": "",
+        "amazonMusic": "",
+        "jioSaavn": ""
+      },
+      "other": []
+    },
+    {
       "slug": "bas-kehta-raha",
       "title": "Bas Kehta Raha",
       "credits": "NABIN, AudBhoot Music, Madjoy, Pol Dev",
