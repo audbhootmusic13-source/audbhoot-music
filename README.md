@@ -14,3 +14,5 @@ Features: artwork-driven background colours, mobile-first layout, QR code (downl
 No streaming links, artwork or artist details are pre-filled: add your real ones in `songs.json`. See **DEPLOY-GUIDE.md**.
 
 Third-party: `assets/js/qrcode.js` is qrcode-generator by Kazuhiko Arase (MIT). Fonts load from Google Fonts with system fallbacks.
+
+See **UPDATE-GUIDE.md** for Mac commands and day-to-day management, and **CATALOGUE-NOTES.md** for what was verified.

@@ -1,36 +1,47 @@
 {
   "artist": {
     "name": "AUDBHOOT",
-    "tagline": "",
+    "displayName": "AUDBHOOT MUSIC",
+    "tagline": "Official Music Catalogue",
     "bio": "",
     "social": {
-      "instagram": "",
-      "youtube": "",
-      "spotify": ""
+      "instagram": "https://www.instagram.com/audbhootmusic",
+      "youtube": "https://www.youtube.com/@audbhootmusic",
+      "spotify": "https://open.spotify.com/artist/34oZQNGyeZ9Odeh8KRtDGh"
     }
   },
-  "siteUrl": "",
+  "siteUrl": "https://audbhootmusic13-source.github.io/audbhoot-music/",
+  "featured": "bas-kehta-raha",
+  "featuredLabel": "Latest Release",
   "songs": [
     {
       "slug": "bas-kehta-raha",
       "title": "Bas Kehta Raha",
-      "releaseDate": "",
+      "credits": "NABIN, AudBhoot Music, Madjoy, Pol Dev",
+      "releaseDate": "2026-12-16",
       "artwork": "assets/art/bas-kehta-raha.jpg",
-      "accent": "#8b6cf0",
+      "artworkRemote": "https://i.scdn.co/image/ab67616d0000b27329f11e0ba6eaa82151ea0946",
+      "accent": "#1f4fd8",
+      "theme": {
+        "primary": "#1f4fd8",
+        "secondary": "#c4202e"
+      },
       "description": "",
       "links": {
-        "spotify": "",
-        "youtube": "",
+        "spotify": "https://open.spotify.com/track/0F9H5E3l6dPyJO4OakBQ1z",
+        "youtube": "https://youtu.be/fBRCKBO9Gpk",
         "appleMusic": "",
         "youtubeMusic": "",
         "amazonMusic": "",
         "jioSaavn": ""
       },
-      "other": []
+      "other": [],
+      "autoDiscover": false
     },
     {
       "slug": "bohona",
       "title": "Bohona",
+      "credits": "Pol Dev, Nisha Basumatary, AudBhoot Music",
       "releaseDate": "",
       "artwork": "assets/art/bohona.jpg",
       "accent": "#3fa7a0",
@@ -43,11 +54,13 @@
         "amazonMusic": "",
         "jioSaavn": ""
       },
-      "other": []
+      "other": [],
+      "autoDiscover": false
     },
     {
       "slug": "mon-jai",
       "title": "Mon Jai",
+      "credits": "Pol Dev, Madjoy, AudBhoot Music",
       "releaseDate": "",
       "artwork": "assets/art/mon-jai.jpg",
       "accent": "#e0527a",
@@ -60,7 +73,8 @@
         "amazonMusic": "",
         "jioSaavn": ""
       },
-      "other": []
+      "other": [],
+      "autoDiscover": false
     }
   ]
 }

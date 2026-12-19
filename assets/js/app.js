@@ -8,12 +8,26 @@
   var app = document.getElementById('app');
 
   var PLATFORMS = [
-    ['spotify', 'Spotify'], ['youtube', 'YouTube'], ['appleMusic', 'Apple Music'],
-    ['youtubeMusic', 'YouTube Music'], ['amazonMusic', 'Amazon Music'], ['jioSaavn', 'JioSaavn'],
-    ['gaana', 'Gaana'], ['wynk', 'Wynk Music'], ['deezer', 'Deezer'], ['tidal', 'TIDAL'],
-    ['soundcloud', 'SoundCloud'], ['bandcamp', 'Bandcamp']
+    ['spotify', 'Spotify', '#1DB954'], ['youtube', 'YouTube', '#FF0000'], ['appleMusic', 'Apple Music', '#FA243C'],
+    ['youtubeMusic', 'YouTube Music', '#FF0000'], ['amazonMusic', 'Amazon Music', '#25D1DA'], ['jioSaavn', 'JioSaavn', '#2BC5B4'],
+    ['gaana', 'Gaana', '#E72C30'], ['wynk', 'Wynk Music', '#E8112D'], ['deezer', 'Deezer', '#A238FF'], ['tidal', 'TIDAL', '#111111'],
+    ['soundcloud', 'SoundCloud', '#FF5500'], ['bandcamp', 'Bandcamp', '#1DA0C3']
   ];
-  var SOCIALS = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['spotify', 'Spotify']];
+  var SOCIALS = [['instagram', 'Instagram', '#E4405F'], ['youtube', 'YouTube', '#FF0000'], ['spotify', 'Spotify', '#1DB954']];
+  var GLYPHS = {
+    spotify: '<path d="M5 9.2c4.2-1.3 9.4-.9 13.4 1.6M6 12.7c3.5-1 7.4-.7 10.5 1.2M7 16c2.7-.7 5.2-.4 7.6 1" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>',
+    youtube: '<path d="M10 8.2v7.6l6.4-3.8z" fill="#fff"/>',
+    youtubeMusic: '<circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M10.6 9.6v4.8l4-2.4z" fill="#fff"/>',
+    appleMusic: '<path d="M16.2 6v9.1a2.4 2.4 0 1 1-1.5-2.2V8.2l-5 1.2v7.1a2.4 2.4 0 1 1-1.5-2.2V7.3z" fill="#fff"/>',
+    instagram: '<rect x="6" y="6" width="12" height="12" rx="3.4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="15.7" cy="8.3" r="1" fill="#fff"/>'
+  };
+  function icon(key, label, color) {
+    var span = h('span', { class: 'picon', 'aria-hidden': 'true' });
+    span.style.background = color;
+    if (GLYPHS[key]) span.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" focusable="false">' + GLYPHS[key] + '</svg>';
+    else span.textContent = label.charAt(0);
+    return span;
+  }
 
   /* ---------- helpers ---------- */
   function h(tag, props, kids) {
@@ -46,7 +60,7 @@
     if (!s) return '';
     var d = new Date(s);
     if (isNaN(d)) return s;
-    return d.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+    return d.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   }
 
   var toastEl, toastTimer;
@@ -101,6 +115,13 @@
     }
     return W > 0 ? [R / W, G / W, B / W] : [aR / n, aG / n, aB / n];
   }
+  function applyColors(primary, secondary) {
+    var root = document.documentElement.style;
+    root.setProperty('--accent', primary);
+    root.setProperty('--accent-2', secondary || primary);
+    root.setProperty('--on-accent', '#ffffff');
+    body.classList.add('themed');
+  }
   function applyTheme(rgb) {
     if (!rgb) return;
     var hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
@@ -118,25 +139,35 @@
   /* ---------- artwork ---------- */
   function placeholder(song) {
     var c = song.accent || '#8b6cf0';
+    var c2 = (song.theme && song.theme.secondary) || '#160f24';
     var initials = (song.title || '?').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 3).toUpperCase();
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="#160f24"/></linearGradient></defs>' +
+      '<stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
       '<rect width="400" height="400" fill="url(#g)"/><text x="200" y="232" font-family="Arial,sans-serif" font-weight="800" font-size="120" ' +
       'text-anchor="middle" fill="rgba(255,255,255,.88)">' + initials.replace(/[<>&"]/g, '') + '</text></svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
   function art(song, cls, onTheme) {
     var img = h('img', { class: cls, alt: song.title + ' cover art', decoding: 'async' });
+    var usedRemote = false;
+    function themeIt() {
+      if (!onTheme) return;
+      if (song.theme && song.theme.primary) applyColors(song.theme.primary, song.theme.secondary);
+      else applyTheme(hexToRgb(song.accent));
+    }
     function fallback() {
+      if (!usedRemote && song.artworkRemote) { usedRemote = true; img.src = song.artworkRemote; return; }
       img.onerror = null; img.onload = null;
       img.src = placeholder(song);
-      if (onTheme) applyTheme(hexToRgb(song.accent));
+      themeIt();
     }
     img.onerror = fallback;
     img.onload = function () {
       if (!onTheme) return;
-      try { applyTheme(dominant(img)); } catch (e) { applyTheme(hexToRgb(song.accent)); }
+      if (song.theme && song.theme.primary) return themeIt();
+      try { applyTheme(dominant(img)); } catch (e) { themeIt(); }
     };
+    if (song.theme && song.theme.primary) themeIt();
     if (song.artwork) img.src = BASE + song.artwork; else fallback();
     return img;
   }
@@ -219,62 +250,84 @@
   }
 
   /* ---------- views ---------- */
+  function homeUrl() { return BASE + (BUILT ? '' : 'index.html'); }
+  function brandName(artist) { return artist.displayName || (artist.name + ' MUSIC'); }
+
   function topbar(artist, back) {
-    var left = back
-      ? h('a', { class: 'back', href: BASE + (BUILT ? '' : 'index.html'), text: 'All songs' })
-      : h('span', { class: 'brand', text: artist.name + ' MUSIC' });
-    return h('div', { class: 'topbar' }, [
-      back ? h('a', { class: 'brand', href: BASE + (BUILT ? '' : 'index.html'), text: artist.name + ' MUSIC' }) : left,
-      back ? left : null
-    ]);
+    var brand = h('a', { class: 'brand', href: homeUrl(), text: brandName(artist) });
+    if (back) return h('div', { class: 'topbar' }, [brand, h('a', { class: 'back', href: homeUrl(), text: 'All songs' })]);
+    return h('div', { class: 'topbar' }, [brand, h('span', { class: 'sub', text: artist.tagline || '' })]);
   }
 
-  function releaseList(songs) {
-    var ul = h('ul', { class: 'releases' });
-    songs.forEach(function (s) {
-      var info = h('div', {}, [h('strong', { text: s.title }), h('span', { text: formatDate(s.releaseDate) || 'Listen now' })]);
-      var a = h('a', { class: 'release', href: songHref(s.slug) }, [art(s, ''), info, h('span', { class: 'go', text: 'Open' })]);
-      ul.appendChild(h('li', {}, [a]));
+  function directLinks(song) {
+    var row = h('div', { class: 'direct' });
+    PLATFORMS.slice(0, 3).forEach(function (p) {
+      var url = safeUrl((song.links || {})[p[0]]);
+      if (url) row.appendChild(h('a', { class: 'chip', href: url, target: '_blank', rel: 'noopener noreferrer' }, [icon(p[0], p[1], p[2]), h('span', { text: p[1] })]));
     });
-    return ul;
+    return row.children.length ? row : null;
+  }
+
+  function songCard(s) {
+    var a = h('a', { class: 'card', href: songHref(s.slug) }, [
+      art(s, 'card-art'),
+      h('strong', { text: s.title }),
+      s.credits ? h('span', { class: 'credits', text: s.credits }) : null,
+      h('span', { class: 'card-cta', text: 'Listen Now' })
+    ]);
+    return h('li', {}, [a]);
+  }
+
+  function socialRow(artist) {
+    var soc = h('div', { class: 'socials' });
+    SOCIALS.forEach(function (p) {
+      var url = safeUrl((artist.social || {})[p[0]]);
+      if (url) soc.appendChild(h('a', { class: 'chip', href: url, target: '_blank', rel: 'noopener noreferrer' }, [icon(p[0], p[1], p[2]), h('span', { text: p[1] })]));
+    });
+    return soc.children.length ? soc : null;
   }
 
   function footer(artist) {
-    return h('footer', { text: '\u00A9 ' + new Date().getFullYear() + ' ' + artist.name });
+    return h('footer', { text: '\u00A9 ' + new Date().getFullYear() + ' ' + brandName(artist) });
   }
 
   function renderHome(data) {
     var artist = data.artist, songs = data.songs;
-    document.title = artist.name + ' MUSIC';
+    var f = songs.filter(function (s) { return s.slug === data.featured; })[0] || songs[0];
+    document.title = brandName(artist);
     app.textContent = '';
     app.appendChild(topbar(artist, false));
 
-    var hero = h('section', { class: 'hero' }, [h('h1', { text: artist.name })]);
-    if (artist.tagline) hero.appendChild(h('p', { class: 'tagline', text: artist.tagline }));
-    if (artist.bio) hero.appendChild(h('p', { class: 'tagline', text: artist.bio }));
-    var soc = h('div', { class: 'socials' });
-    SOCIALS.forEach(function (p) {
-      var url = safeUrl((artist.social || {})[p[0]]);
-      if (url) soc.appendChild(h('a', { class: 'chip', href: url, target: '_blank', rel: 'noopener noreferrer', text: p[1] }));
-    });
-    if (soc.children.length) hero.appendChild(soc);
-    app.appendChild(hero);
-
-    if (songs.length) {
-      var f = songs[0];
-      var meta = h('div', { class: 'meta' }, [
-        h('small', { text: 'Featured' }),
-        h('h2', { text: f.title }),
-        h('a', { class: 'btn', href: songHref(f.slug), text: 'Listen now' })
+    if (f) {
+      var copy = h('div', { class: 'cine-copy' }, [
+        h('span', { class: 'badge', text: data.featuredLabel || 'Latest Release' }),
+        h('h1', { text: f.title }),
+        f.credits ? h('p', { class: 'credits', text: f.credits }) : null,
+        f.releaseDate ? h('p', { class: 'date', text: formatDate(f.releaseDate) }) : null,
+        h('div', { class: 'cine-actions' }, [h('a', { class: 'btn btn-hero', href: songHref(f.slug), text: 'Listen Now' })]),
+        directLinks(f)
       ]);
-      app.appendChild(h('section', { class: 'feature' }, [art(f, 'cover', true), meta]));
+      app.appendChild(h('section', { class: 'cine', 'aria-label': 'Featured release' }, [h('div', { class: 'cine-art' }, [art(f, 'cover', true)]), copy]));
     }
-    app.appendChild(h('h3', { class: 'section', text: 'All songs' }));
-    app.appendChild(releaseList(songs));
 
-    var hubUrl = absolute(BASE + (BUILT ? '' : 'index.html')).replace(/index\.html$/, '');
-    app.appendChild(h('h3', { class: 'section more', text: 'Share this page' }));
-    app.appendChild(shareRow(hubUrl, artist.name + ' MUSIC', 'Listen to ' + artist.name + ' on every platform'));
+    var rest = songs.filter(function (s) { return !f || s.slug !== f.slug; });
+    if (rest.length) {
+      app.appendChild(h('h2', { class: 'section', text: 'Explore our music' }));
+      var grid = h('ul', { class: 'grid' });
+      rest.forEach(function (s) { grid.appendChild(songCard(s)); });
+      app.appendChild(grid);
+    }
+
+    if (artist.bio) {
+      app.appendChild(h('h2', { class: 'section', text: 'About' }));
+      app.appendChild(h('p', { class: 'bio', text: artist.bio }));
+    }
+    var soc = socialRow(artist);
+    if (soc) { app.appendChild(h('h2', { class: 'section', text: 'Follow us' })); app.appendChild(soc); }
+
+    var hubUrl = absolute(homeUrl()).replace(/index\.html$/, '');
+    app.appendChild(h('h2', { class: 'section', text: 'Share this page' }));
+    app.appendChild(shareRow(hubUrl, brandName(artist), 'Listen to ' + brandName(artist) + ' on every platform'));
     app.appendChild(footer(artist));
   }
 
@@ -284,7 +337,7 @@
     app.textContent = '';
     app.appendChild(topbar(artist, true));
     if (!song) {
-      document.title = 'Song not found - ' + artist.name + ' MUSIC';
+      document.title = 'Song not found - ' + brandName(artist);
       app.appendChild(h('div', { class: 'soon' }, [
         h('p', { text: 'We could not find that song.' }),
         h('a', { class: 'btn', href: BASE + (BUILT ? '' : 'index.html'), text: 'See all songs' })
@@ -298,27 +351,29 @@
       var url = safeUrl((song.links || {})[p[0]]);
       if (!url) return;
       list.appendChild(h('li', {}, [h('a', { class: 'platform', href: url, target: '_blank', rel: 'noopener noreferrer' },
-        [h('span', { text: p[1] }), h('span', { class: 'play', text: 'Play' })])]));
+        [h('span', { class: 'plabel' }, [icon(p[0], p[1], p[2]), h('span', { text: p[1] })]), h('span', { class: 'play', text: 'Play' })])]));
     });
     (song.other || []).forEach(function (o) {
       var url = safeUrl(o && o.url);
       if (!url || !o.label) return;
       list.appendChild(h('li', {}, [h('a', { class: 'platform', href: url, target: '_blank', rel: 'noopener noreferrer' },
-        [h('span', { text: o.label }), h('span', { class: 'play', text: 'Open' })])]));
+        [h('span', { class: 'plabel' }, [icon('other', o.label, '#555'), h('span', { text: o.label })]), h('span', { class: 'play', text: 'Open' })])]));
     });
 
     var shareUrl = BUILT ? absolute('./').split('?')[0].split('#')[0] : absolute(songHref(slug));
-    var info = h('div', {}, [h('h1', { text: song.title }), h('p', { class: 'byline', text: artist.name + (song.releaseDate ? ' \u00B7 ' + formatDate(song.releaseDate) : '') })]);
+    var info = h('div', {}, [h('h1', { text: song.title }), h('p', { class: 'byline', text: (song.credits || artist.name) }), song.releaseDate ? h('p', { class: 'date', text: formatDate(song.releaseDate) }) : null]);
     if (song.description) info.appendChild(h('p', { class: 'desc', text: song.description }));
     info.appendChild(list.children.length ? list : h('p', { class: 'soon', text: 'Streaming links for this song are coming soon.' }));
-    info.appendChild(shareRow(shareUrl, song.title + ' - ' + artist.name, 'Listen to ' + song.title + ' by ' + artist.name));
+    info.appendChild(shareRow(shareUrl, song.title + ' - ' + artist.name, 'Listen to ' + song.title + ' by ' + (song.credits || artist.name)));
 
     var others = data.songs.filter(function (s) { return s.slug !== slug; });
     if (others.length) {
       info.appendChild(h('h3', { class: 'section more', text: 'More from ' + artist.name }));
-      info.appendChild(releaseList(others));
+      var og = h('ul', { class: 'grid grid-sm' }); others.forEach(function (o) { og.appendChild(songCard(o)); }); info.appendChild(og);
     }
     app.appendChild(h('section', { class: 'song' }, [h('div', { class: 'cover-col' }, [art(song, 'cover', true)]), info]));
+    var soc2 = socialRow(artist);
+    if (soc2) { info.appendChild(h('h3', { class: 'section more', text: 'Follow ' + artist.name })); info.appendChild(soc2); }
     app.appendChild(footer(artist));
   }
 

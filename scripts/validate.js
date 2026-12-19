@@ -15,6 +15,7 @@ catch (e) { console.error('songs.json is not valid JSON: ' + e.message); process
 
 if (!data.artist || !data.artist.name) err('artist.name is missing');
 if (!Array.isArray(data.songs) || !data.songs.length) err('songs must be a non-empty array');
+if (data.featured && !(data.songs || []).some((s) => s.slug === data.featured)) err(`featured "${data.featured}" does not match any song slug`);
 const seen = new Set();
 (data.songs || []).forEach((s, i) => {
   const id = `songs[${i}] (${s.title || 'untitled'})`;
@@ -23,7 +24,9 @@ const seen = new Set();
   if (seen.has(s.slug)) err(`${id}: duplicate slug`);
   seen.add(s.slug);
   if (s.releaseDate && isNaN(new Date(s.releaseDate))) err(`${id}: releaseDate must look like 2025-01-31`);
-  if (s.artwork && !fs.existsSync(path.join(root, s.artwork))) warn(`${id}: artwork file ${s.artwork} not found (placeholder will be shown)`);
+  if (s.artwork && !fs.existsSync(path.join(root, s.artwork))) warn(`${id}: artwork file ${s.artwork} not found (${s.artworkRemote ? 'temporary online artwork' : 'placeholder'} will be shown)`);
+  if (s.theme && !(/^#[0-9a-f]{6}$/i.test(s.theme.primary || '') && /^#[0-9a-f]{6}$/i.test(s.theme.secondary || ''))) err(`${id}: theme.primary and theme.secondary must be hex colours like #1f4fd8`);
+  if (s.artworkRemote && !isHttp(s.artworkRemote)) err(`${id}: artworkRemote is not a valid URL`);
   let count = 0;
   Object.entries(s.links || {}).forEach(([k, v]) => {
     if (!v) return;
