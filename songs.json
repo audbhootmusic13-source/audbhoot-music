@@ -9,7 +9,8 @@
       "youtube": "https://www.youtube.com/@audbhootmusic",
       "spotify": "https://open.spotify.com/artist/34oZQNGyeZ9Odeh8KRtDGh"
     },
-    "logo": "assets/logo.jpg"
+    "logo": "assets/logo.jpg",
+    "youtubeChannelId": "UCRIPLab1V_MjFBaRoCwJVMg"
   },
   "siteUrl": "https://audbhootmusic13-source.github.io/audbhoot-music/",
   "featured": "bas-kehta-raha",
@@ -19,14 +20,14 @@
       "slug": "humnava-meri",
       "title": "Humnava Meri",
       "credits": "",
-      "releaseDate": "",
+      "releaseDate": "2025-02-19",
       "artwork": "assets/art/humnava-meri.jpg",
       "accent": "#8b6cf0",
       "description": "",
       "links": {
         "spotify": "https://open.spotify.com/track/0YfecKIa4SzkMd7s1S1TEM",
         "youtube": "",
-        "appleMusic": "",
+        "appleMusic": "https://music.apple.com/in/album/humnava-meri/1861855929?i=1861855935&uo=4",
         "youtubeMusic": "",
         "amazonMusic": "",
         "jioSaavn": ""
@@ -37,7 +38,7 @@
       "slug": "tulika",
       "title": "Tulika",
       "credits": "",
-      "releaseDate": "",
+      "releaseDate": "2023-10-30",
       "artwork": "assets/art/tulika.jpg",
       "accent": "#8b6cf0",
       "description": "",
@@ -112,6 +113,69 @@
       },
       "other": [],
       "autoDiscover": false
+    },
+    {
+      "slug": "audbhoot-music-bohona",
+      "title": "Audbhoot Music – Bohona",
+      "credits": "",
+      "releaseDate": "2025-06-21",
+      "artwork": "assets/art/audbhoot-music-bohona.jpg",
+      "accent": "#8b6cf0",
+      "description": "",
+      "links": {
+        "spotify": "",
+        "youtube": "https://youtu.be/PvWp8PsBfSo",
+        "appleMusic": "",
+        "youtubeMusic": "",
+        "amazonMusic": "",
+        "jioSaavn": ""
+      },
+      "other": [],
+      "autoDiscover": true,
+      "source": "youtube-official-channel",
+      "artworkSource": "youtube"
+    },
+    {
+      "slug": "humnava-meri-nabin-ft-nisha-basumatary",
+      "title": "Humnava Meri - Nabin ft. Nisha Basumatary",
+      "credits": "",
+      "releaseDate": "2025-02-14",
+      "artwork": "assets/art/humnava-meri-nabin-ft-nisha-basumatary.jpg",
+      "accent": "#8b6cf0",
+      "description": "",
+      "links": {
+        "spotify": "",
+        "youtube": "https://youtu.be/uK6YDhKX5Rs",
+        "appleMusic": "",
+        "youtubeMusic": "",
+        "amazonMusic": "",
+        "jioSaavn": ""
+      },
+      "other": [],
+      "autoDiscover": true,
+      "source": "youtube-official-channel",
+      "artworkSource": "youtube"
+    },
+    {
+      "slug": "mon-jai-pol-dev",
+      "title": "Mon Jai - Pol Dev",
+      "credits": "",
+      "releaseDate": "2024-02-04",
+      "artwork": "assets/art/mon-jai-pol-dev.jpg",
+      "accent": "#8b6cf0",
+      "description": "",
+      "links": {
+        "spotify": "",
+        "youtube": "https://youtu.be/YB1jt1GMfSM",
+        "appleMusic": "",
+        "youtubeMusic": "",
+        "amazonMusic": "",
+        "jioSaavn": ""
+      },
+      "other": [],
+      "autoDiscover": true,
+      "source": "youtube-official-channel",
+      "artworkSource": "youtube"
     }
   ],
   "watchlist": [
